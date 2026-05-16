@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+  <title>SAC TransformAção - Dashboard</title>
+
+  <style>
+    /* ================================
+       RESET
+    ================================= */
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --primary:#2563eb;
+      --primary-dark:#1d4ed8;
+      --success:#16a34a;
+      --warning:#f59e0b;
+      --danger:#dc2626;
+      --text:#1e293b;
+      --muted:#64748b;
+      --border:#e2e8f0;
+      --shadow:0 8px 24px rgba(0,0,0,0.08);
+      --radius:16px;
+    }
+
+    body{
+      font-family: Arial, Helvetica, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      padding:20px;
+    }
+
+    /* ================================
+       HEADER
+    ================================= */
+    .header{
+      background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+      color:#fff;
+      padding:30px;
+      border-radius:var(--radius);
+      margin-bottom:24px;
+      box-shadow:var(--shadow);
+    }
+
+    .header h1{
+      font-size:2rem;
+      margin-bottom:8px;
+    }
+
+    .header p{
+      opacity:0.9;
+    }
+
+    /* ================================
+       STATUS
+    ================================= */
+    .status-bar{
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:20px;
+    }
+
+    .status-message{
+      padding:10px 14px;
+      border-radius:10px;
+      font-weight:bold;
+    }
+
+    .loading{
+      background:#dbeafe;
+      color:#1e40af;
+    }
+
+    .error{
+      background:#fee2e2;
+      color:#991b1b;
+    }
+
+    .success{
+      background:#dcfce7;
+      color:#166534;
+    }
+
+    .last-update{
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    /* ================================
+       KPI CARDS
+    ================================= */
+    .kpi-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:18px;
+      margin-bottom:24px;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:24px;
+      box-shadow:var(--shadow);
+      transition:0.3s ease;
+      border:1px solid var(--border);
+    }
+
+    .card:hover{
+      transform:translateY(-4px);
+    }
+
+    .card h3{
+      font-size:14px;
+      color:var(--muted);
+      margin-bottom:10px;
+    }
+
+    .card .value{
+      font-size:2rem;
+      font-weight:bold;
+    }
+
+    /* ================================
+       FILTROS
+    ================================= */
+    .filters{
+      background:var(--card);
+      padding:20px;
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      margin-bottom:24px;
+
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:16px;
+    }
+
+    .filters input,
+    .filters select{
+      width:100%;
+      padding:12px;
+      border-radius:10px;
+      border:1px solid var(--border);
+      outline:none;
+      font-size:14px;
+    }
+
+    .filters input:focus,
+    .filters select:focus{
+      border-color:var(--primary);
+    }
+
+    /* ================================
+       CHART
+    ================================= */
+    .chart-container{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:24px;
+      margin-bottom:24px;
+      overflow-x:auto;
+    }
+
+    .chart-title{
+      margin-bottom:20px;
+      font-size:18px;
+      font-weight:bold;
+    }
+
+    .bar-chart{
+      display:flex;
+      align-items:flex-end;
+      gap:16px;
+      min-height:300px;
+      padding-top:20px;
+    }
+
+    .bar-item{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:10px;
+    }
+
+    .bar{
+      width:100%;
+      max-width:80px;
+      background:linear-gradient(180deg,var(--primary),var(--primary-dark));
+      border-radius:12px 12px 0 0;
+      transition:0.3s;
+      position:relative;
+    }
+
+    .bar:hover{
+      opacity:0.85;
+    }
+
+    .bar-value{
+      position:absolute;
+      top:-28px;
+      width:100%;
+      text-align:center;
+      font-weight:bold;
+      font-size:13px;
+    }
+
+    .bar-label{
+      text-align:center;
+      font-size:13px;
+      color:var(--muted);
+      word-break:break-word;
+    }
+
+    /* ================================
+       TABLE
+    ================================= */
+    .table-container{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:auto;
+      border:1px solid var(--border);
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:900px;
+    }
+
+    thead{
+      background:var(--primary);
+      color:#fff;
+    }
+
+    th, td{
+      padding:14px;
+      text-align:left;
+      border-bottom:1px solid var(--border);
+      font-size:14px;
+    }
+
+    tbody tr:hover{
+      background:#f8fafc;
+    }
+
+    .badge{
+      padding:6px 10px;
+      border-radius:20px;
+      font-size:12px;
+      font-weight:bold;
+      display:inline-block;
+    }
+
+    .badge-open{
+      background:#fef3c7;
+      color:#92400e;
+    }
+
+    .badge-closed{
+      background:#dcfce7;
+      color:#166534;
+    }
+
+    .badge-critical{
+      background:#fee2e2;
+      color:#991b1b;
+    }
+
+    /* ================================
+       RESPONSIVO
+    ================================= */
+    @media(max-width:768px){
+
+      .header h1{
+        font-size:1.5rem;
+      }
+
+      .card .value{
+        font-size:1.5rem;
+      }
+
+      .bar-chart{
+        min-width:600px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ================================
+       CABEÇALHO
+  ================================= -->
+  <header class="header">
+    <h1>SAC TransformAção</h1>
+    <p>Dashboard de Atendimento ao Cliente - Aula de Inteligência Artificial</p>
+  </header>
+
+  <!-- ================================
+       STATUS
+  ================================= -->
+  <section class="status-bar">
+    <div id="statusMessage" class="status-message loading">
+      Carregando dados...
+    </div>
+
+    <div class="last-update">
+      Última atualização:
+      <span id="lastUpdate">--</span>
+    </div>
+  </section>
+
+  <!-- ================================
+       KPI CARDS
+  ================================= -->
+  <section class="kpi-grid">
+
+    <div class="card">
+      <h3>Total de Atendimentos</h3>
+      <div class="value" id="totalAtendimentos">0</div>
+    </div>
+
+    <div class="card">
+      <h3>Atendimentos Abertos</h3>
+      <div class="value" id="abertos">0</div>
+    </div>
+
+    <div class="card">
+      <h3>Atendimentos Críticos</h3>
+      <div class="value" id="criticos">0</div>
+    </div>
+
+    <div class="card">
+      <h3>Produto Mais Registrado</h3>
+      <div class="value" id="produtoTop">-</div>
+    </div>
+
+  </section>
+
+  <!-- ================================
+       FILTROS
+  ================================= -->
+  <section class="filters">
+
+    <input
+      type="text"
+      id="searchInput"
+      placeholder="Buscar cliente, pedido, produto ou status"
+    />
+
+    <select id="statusFilter">
+      <option value="">Todos os Status</option>
+    </select>
+
+    <select id="priorityFilter">
+      <option value="">Todas as Prioridades</option>
+    </select>
+
+  </section>
+
+  <!-- ================================
+       GRÁFICO
+  ================================= -->
+  <section class="chart-container">
+    <div class="chart-title">
+      Produtos com Mais Atendimentos
+    </div>
+
+    <div class="bar-chart" id="barChart"></div>
+  </section>
+
+  <!-- ================================
+       TABELA
+  ================================= -->
+  <section class="table-container">
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Data Abertura</th>
+          <th>Pedido</th>
+          <th>Cliente</th>
+          <th>Produto</th>
+          <th>Categoria</th>
+          <th>Prioridade</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody id="tableBody">
+      </tbody>
+    </table>
+
+  </section>
+
+  <script>
+    /* =========================================
+       CONFIGURAÇÃO
+    ========================================= */
+
+    const CSV_URL =
+      "https://docs.google.com/spreadsheets/d/e/2PACX-1vSauD4ol6ER4Of7H7-b_00kZavxIE8iXblKK4l8Az4sgxxCrk2J4_9OjmX8dgvQvjs0afBJa7N4wJkd/pub?gid=0&single=true&output=csv";
+
+    let allData = [];
+
+    /* =========================================
+       ESCAPAR HTML
+       Proteção básica contra XSS
+    ========================================= */
+
+    function escapeHTML(value) {
+      if (value === null || value === undefined) return "-";
+
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    /* =========================================
+       STATUS
+    ========================================= */
+
+    function showStatus(message, type) {
+      const statusEl = document.getElementById("statusMessage");
+
+      statusEl.textContent = message;
+      statusEl.className = `status-message ${type}`;
+    }
+
+    /* =========================================
+       PARSER CSV
+       Parser simples e didático
+    ========================================= */
+
+    function parseCSV(text) {
+
+      const lines = text.trim().split("\n");
+
+      if (lines.length <= 1) {
+        return [];
+      }
+
+      const headers = lines[0]
+        .split(",")
+        .map(h => h.trim());
+
+      const rows = [];
+
+      for (let i = 1; i < lines.length; i++) {
+
+        const cols = lines[i]
+          .split(",")
+          .map(c => c.trim());
+
+        const row = {};
+
+        headers.forEach((header, index) => {
+          row[header] = cols[index] || "";
+        });
+
+        rows.push(row);
+      }
+
+      return rows;
+    }
+
+    /* =========================================
+       CARREGAR CSV
+    ========================================= */
+
+    async function loadCSV() {
+
+      try {
+
+        showStatus("Carregando dados...", "loading");
+
+        const response = await fetch(CSV_URL, {
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error("Erro ao carregar CSV");
+        }
+
+        const csvText = await response.text();
+
+        allData = parseCSV(csvText);
+
+        updateDashboard(allData);
+
+        updateFilters(allData);
+
+        updateLastUpdate();
+
+        showStatus(
+          "Dados carregados com sucesso.",
+          "success"
+        );
+
+      } catch (error) {
+
+        console.error(error);
+
+        showStatus(
+          "Erro ao carregar dados do CSV.",
+          "error"
+        );
+      }
+    }
+
+    /* =========================================
+       KPI
+    ========================================= */
+
+    function updateKPIs(data) {
+
+      const total = data.length;
+
+      const abertos = data.filter(item =>
+        item.Status &&
+        item.Status.toLowerCase().includes("aberto")
+      ).length;
+
+      const criticos = data.filter(item =>
+        item.Prioridade &&
+        item.Prioridade.toLowerCase().includes("alta")
+      ).length;
+
+      /* Produto mais frequente */
+      const productCount = {};
+
+      data.forEach(item => {
+
+        const produto =
+          item.Produto || "Não informado";
+
+        productCount[produto] =
+          (productCount[produto] || 0) + 1;
+      });
+
+      let topProduct = "-";
+      let max = 0;
+
+      for (const product in productCount) {
+
+        if (productCount[product] > max) {
+          max = productCount[product];
+          topProduct = product;
+        }
+      }
+
+      document.getElementById("totalAtendimentos").textContent = total;
+      document.getElementById("abertos").textContent = abertos;
+      document.getElementById("criticos").textContent = criticos;
+      document.getElementById("produtoTop").textContent = topProduct;
+    }
+
+    /* =========================================
+       TABELA
+    ========================================= */
+
+    function renderTable(data) {
+
+      const tbody =
+        document.getElementById("tableBody");
+
+      tbody.innerHTML = "";
+
+      if (data.length === 0) {
+
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8">
+              Nenhum registro encontrado.
+            </td>
+          </tr>
+        `;
+
+        return;
+      }
+
+      data.forEach(item => {
+
+        const tr = document.createElement("tr");
+
+        const statusClass =
+          item.Status &&
+          item.Status.toLowerCase().includes("fechado")
+            ? "badge-closed"
+            : "badge-open";
+
+        const priorityClass =
+          item.Prioridade &&
+          item.Prioridade.toLowerCase().includes("alta")
+            ? "badge-critical"
+            : "";
+
+        tr.innerHTML = `
+          <td>${escapeHTML(item.ID)}</td>
+          <td>${escapeHTML(item.Data_Abertura)}</td>
+          <td>${escapeHTML(item.Numero_Pedido)}</td>
+          <td>${escapeHTML(item.Nome_Cliente)}</td>
+          <td>${escapeHTML(item.Produto)}</td>
+          <td>${escapeHTML(item.Categoria)}</td>
+          <td>
+            <span class="badge ${priorityClass}">
+              ${escapeHTML(item.Prioridade || "-")}
+            </span>
+          </td>
+          <td>
+            <span class="badge ${statusClass}">
+              ${escapeHTML(item.Status || "-")}
+            </span>
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    /* =========================================
+       FILTROS
+    ========================================= */
+
+    function updateFilters(data) {
+
+      const statusFilter =
+        document.getElementById("statusFilter");
+
+      const priorityFilter =
+        document.getElementById("priorityFilter");
+
+      const statusValues =
+        [...new Set(
+          data.map(item => item.Status).filter(Boolean)
+        )];
+
+      const priorityValues =
+        [...new Set(
+          data.map(item => item.Prioridade).filter(Boolean)
+        )];
+
+      /* Evita duplicação */
+      statusFilter.innerHTML =
+        `<option value="">Todos os Status</option>`;
+
+      priorityFilter.innerHTML =
+        `<option value="">Todas as Prioridades</option>`;
+
+      statusValues.forEach(status => {
+
+        statusFilter.innerHTML += `
+          <option value="${escapeHTML(status)}">
+            ${escapeHTML(status)}
+          </option>
+        `;
+      });
+
+      priorityValues.forEach(priority => {
+
+        priorityFilter.innerHTML += `
+          <option value="${escapeHTML(priority)}">
+            ${escapeHTML(priority)}
+          </option>
+        `;
+      });
+    }
+
+    /* =========================================
+       BUSCA E FILTROS
+    ========================================= */
+
+    function applyFilters() {
+
+      const search =
+        document.getElementById("searchInput")
+          .value
+          .toLowerCase();
+
+      const status =
+        document.getElementById("statusFilter")
+          .value
+          .toLowerCase();
+
+      const priority =
+        document.getElementById("priorityFilter")
+          .value
+          .toLowerCase();
+
+      const filtered = allData.filter(item => {
+
+        const searchable =
+          `
+            ${item.Nome_Cliente || ""}
+            ${item.Numero_Pedido || ""}
+            ${item.Produto || ""}
+            ${item.Status || ""}
+          `.toLowerCase();
+
+        const matchSearch =
+          searchable.includes(search);
+
+        const matchStatus =
+          !status ||
+          (item.Status || "")
+            .toLowerCase()
+            .includes(status);
+
+        const matchPriority =
+          !priority ||
+          (item.Prioridade || "")
+            .toLowerCase()
+            .includes(priority);
+
+        return (
+          matchSearch &&
+          matchStatus &&
+          matchPriority
+        );
+      });
+
+      updateDashboard(filtered);
+    }
+
+    /* =========================================
+       GRÁFICO
+    ========================================= */
+
+    function renderChart(data) {
+
+      const chart =
+        document.getElementById("barChart");
+
+      chart.innerHTML = "";
+
+      const productCount = {};
+
+      data.forEach(item => {
+
+        const product =
+          item.Produto || "Não informado";
+
+        productCount[product] =
+          (productCount[product] || 0) + 1;
+      });
+
+      const entries =
+        Object.entries(productCount)
+          .sort((a,b) => b[1] - a[1])
+          .slice(0, 6);
+
+      const maxValue =
+        entries.length > 0
+          ? entries[0][1]
+          : 1;
+
+      entries.forEach(([product, count]) => {
+
+        const height =
+          (count / maxValue) * 220;
+
+        const item =
+          document.createElement("div");
+
+        item.className = "bar-item";
+
+        item.innerHTML = `
+          <div
+            class="bar"
+            style="height:${height}px"
+          >
+            <div class="bar-value">
+              ${count}
+            </div>
+          </div>
+
+          <div class="bar-label">
+            ${escapeHTML(product)}
+          </div>
+        `;
+
+        chart.appendChild(item);
+      });
+    }
+
+    /* =========================================
+       ATUALIZA DASHBOARD
+    ========================================= */
+
+    function updateDashboard(data) {
+
+      updateKPIs(data);
+
+      renderTable(data);
+
+      renderChart(data);
+    }
+
+    /* =========================================
+       ÚLTIMA ATUALIZAÇÃO
+    ========================================= */
+
+    function updateLastUpdate() {
+
+      const now = new Date();
+
+      const formatted =
+        now.toLocaleString("pt-BR");
+
+      document.getElementById("lastUpdate")
+        .textContent = formatted;
+    }
+
+    /* =========================================
+       EVENTOS
+    ========================================= */
+
+    document
+      .getElementById("searchInput")
+      .addEventListener("input", applyFilters);
+
+    document
+      .getElementById("statusFilter")
+      .addEventListener("change", applyFilters);
+
+    document
+      .getElementById("priorityFilter")
+      .addEventListener("change", applyFilters);
+
+    /* =========================================
+       INICIALIZAÇÃO
+    ========================================= */
+
+    loadCSV();
+
+    /* Atualiza automaticamente
+       a cada 90 segundos */
+    setInterval(loadCSV, 90000);
+
+  </script>
+
+</body>
+</html>
